@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orchestrator Mode - Launch Copilot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="launch-copilot-design-system.css">
+    <style>
+        .orchestrator-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: var(--spacing-xl);
+        }
+
+        .timeline-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+
+        .timeline-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--gray-300);
+            background: white;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .view-btn.active {
+            background: var(--sky-blue);
+            color: white;
+            border-color: var(--sky-blue);
+        }
+
+        .timeline-header {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: var(--spacing-lg);
+            padding: var(--spacing-md) 0;
+            border-bottom: 2px solid var(--gray-300);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .timeline-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .timeline-months {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: var(--spacing-sm);
+        }
+
+        .month-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-align: center;
+        }
+
+        .phase-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: var(--spacing-lg);
+            padding: var(--spacing-lg) 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .phase-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .phase-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .phase-meta {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        .phase-timeline {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .phase-bar {
+            height: 28px;
+            border-radius: 6px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            overflow: hidden;
+        }
+
+        .phase-bar.complete {
+            background: linear-gradient(90deg, var(--green) 0%, #7CB342 100%);
+        }
+
+        .phase-bar.in-progress {
+            background: linear-gradient(90deg, var(--sky-blue) 0%, var(--sky-blue-dark) 100%);
+        }
+
+        .phase-bar.pending {
+            background: var(--gray-300);
+            color: var(--gray-700);
+        }
+
+        .milestone-marker {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: var(--gold);
+            border: 3px solid white;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .milestone-marker:hover {
+            transform: translateX(-50%) scale(1.2);
+            box-shadow: 0 2px 8px rgba(247, 163, 12, 0.4);
+        }
+
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        .priorities-card, .blockers-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .priority-item, .blocker-item {
+            padding: var(--spacing-md);
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .priority-item:last-child, .blocker-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .priority-title, .blocker-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .priority-due, .blocker-owner {
+            font-size: 11px;
+            color: var(--gray-600);
+        }
+
+        .critical-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--coral);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 10px;
+            text-transform: uppercase;
+            margin-left: var(--spacing-sm);
+        }
+
+        @media (max-width: 1024px) {
+            .orchestrator-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .timeline-months {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="logo">
+                <div class="logo-icon">LC</div>
+                <div class="logo-text">Launch Copilot</div>
+            </a>
+        </div>
+
+        <nav class="nav-section">
+            <div class="nav-section-label">Main</div>
+            <a href="home.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Home</span>
+            </a>
+            <a href="guide.html" class="nav-item">
+                <span class="nav-icon">📚</span>
+                <span>Guide</span>
+            </a>
+            <a href="builder.html" class="nav-item">
+                <span class="nav-icon">🛠️</span>
+                <span>Builder</span>
+            </a>
+            <a href="review.html" class="nav-item">
+                <span class="nav-icon">✓</span>
+                <span>Review</span>
+            </a>
+            <a href="orchestrator.html" class="nav-item active">
+                <span class="nav-icon">📊</span>
+                <span>Orchestrate</span>
+                <span class="nav-badge">2</span>
+            </a>
+        </nav>
+
+        <nav class="nav-section">
+            <div class="nav-section-label">Quick Access</div>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📋</span>
+                <span>My Deliverables</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">💡</span>
+                <span>My Best Practices</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📁</span>
+                <span>My Artifacts</span>
+            </a>
+        </nav>
+
+        <nav class="nav-section" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📖</span>
+                <span>Launch Plan</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="project-selector">
+            <span class="project-icon">💊</span>
+            <span class="project-name">ADZENYS XR Launch</span>
+            <span style="font-size: 12px; opacity: 0.6;">▼</span>
+        </div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search deliverables, people, or content...">
+        </div>
+
+        <div class="top-bar-actions">
+            <button class="icon-button">
+                <span>⚡</span>
+            </button>
+            <button class="icon-button">
+                <span>🔔</span>
+                <span class="notification-badge">3</span>
+            </button>
+            <button class="icon-button">
+                <span>❓</span>
+            </button>
+            <div class="user-menu">
+                <img src="https://ui-avatars.com/api/?name=Sarah+Johnson&background=5CBAE5&color=fff" alt="User" class="user-avatar">
+                <span class="user-name">Sarah J.</span>
+                <span style="font-size: 12px; opacity: 0.6;">▼</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <h1 style="font-size: 32px; font-weight: 800; color: var(--navy); margin-bottom: var(--spacing-2xl);">Launch Timeline & Orchestration</h1>
+
+        <div class="orchestrator-grid">
+            <!-- Timeline Section -->
+            <section class="timeline-section">
+                <div class="timeline-controls">
+                    <h2 style="font-size: 20px; font-weight: 700; color: var(--navy);">Master Timeline</h2>
+                    <div class="view-toggle">
+                        <button class="view-btn active">Timeline</button>
+                        <button class="view-btn">Gantt</button>
+                        <button class="view-btn">Calendar</button>
+                    </div>
+                </div>
+
+                <div class="timeline-header">
+                    <div class="timeline-label">Phase</div>
+                    <div class="timeline-months">
+                        <div class="month-label">Oct '25</div>
+                        <div class="month-label">Nov '25</div>
+                        <div class="month-label">Dec '25</div>
+                        <div class="month-label">Jan '26</div>
+                        <div class="month-label">Feb '26</div>
+                        <div class="month-label">Mar '26</div>
+                    </div>
+                </div>
+
+                <!-- Phase 1 -->
+                <div class="phase-row">
+                    <div class="phase-info">
+                        <div class="phase-name">Phase 1: Insights</div>
+                        <div class="phase-meta">Completed Aug 2025</div>
+                    </div>
+                    <div class="phase-timeline">
+                        <div class="phase-bar complete" style="width: 95%;">
+                            100% Complete
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="phase-row">
+                    <div class="phase-info">
+                        <div class="phase-name">Phase 2: Opportunity</div>
+                        <div class="phase-meta">Target: Dec 5, 2025</div>
+                    </div>
+                    <div class="phase-timeline">
+                        <div class="phase-bar in-progress" style="width: 65%;">
+                            65% Complete
+                        </div>
+                        <div class="milestone-marker" style="left: 85%;" title="Steering Committee Review"></div>
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="phase-row">
+                    <div class="phase-info">
+                        <div class="phase-name">Phase 3: Strategy</div>
+                        <div class="phase-meta">Target: Jan 15, 2026</div>
+                    </div>
+                    <div class="phase-timeline">
+                        <div class="phase-bar in-progress" style="width: 20%;">
+                            20% Complete
+                        </div>
+                        <div class="milestone-marker" style="left: 50%;" title="Strategy Finalization"></div>
+                    </div>
+                </div>
+
+                <!-- Phase 4 -->
+                <div class="phase-row">
+                    <div class="phase-info">
+                        <div class="phase-name">Phase 4: Execution</div>
+                        <div class="phase-meta">Target: Mar 31, 2026</div>
+                    </div>
+                    <div class="phase-timeline">
+                        <div class="phase-bar pending" style="width: 85%;">
+                            Not Started
+                        </div>
+                        <div class="milestone-marker" style="left: 95%;" title="Launch Date"></div>
+                    </div>
+                </div>
+
+                <!-- Phase 5 -->
+                <div class="phase-row">
+                    <div class="phase-info">
+                        <div class="phase-name">Phase 5: Post-Launch</div>
+                        <div class="phase-meta">Starts Apr 2026</div>
+                    </div>
+                    <div class="phase-timeline">
+                        <div class="phase-bar pending" style="width: 60%;">
+                            Not Started
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Legend -->
+                <div style="margin-top: var(--spacing-2xl); padding-top: var(--spacing-xl); border-top: 1px solid var(--gray-200); display: flex; gap: var(--spacing-xl); font-size: 12px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background: var(--green); border-radius: 4px;"></div>
+                        <span>Complete</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background: var(--sky-blue); border-radius: 4px;"></div>
+                        <span>In Progress</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background: var(--gray-300); border-radius: 4px;"></div>
+                        <span>Not Started</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 16px; height: 16px; background: var(--gold); border: 2px solid white; border-radius: 50%;"></div>
+                        <span>Key Milestone</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Side Panel -->
+            <aside class="side-panel">
+                <!-- Critical Priorities -->
+                <div class="priorities-card">
+                    <h3 class="panel-title"><span>🎯</span> Critical Priorities</h3>
+                    
+                    <div class="priority-item" style="background: #FFF1F0;">
+                        <div class="priority-title">
+                            Reimbursement Strategy
+                            <span class="critical-badge">Critical</span>
+                        </div>
+                        <div class="priority-due">Due: Nov 10 (9 days)</div>
+                    </div>
+
+                    <div class="priority-item" style="background: #FFF1F0;">
+                        <div class="priority-title">
+                            Field Training Materials
+                            <span class="critical-badge">Critical</span>
+                        </div>
+                        <div class="priority-due">Overdue by 4 days</div>
+                    </div>
+
+                    <div class="priority-item">
+                        <div class="priority-title">Medical Affairs Plan</div>
+                        <div class="priority-due">Due: Nov 20</div>
+                    </div>
+
+                    <div class="priority-item">
+                        <div class="priority-title">Payer Value Story</div>
+                        <div class="priority-due">Due: Dec 1</div>
+                    </div>
+
+                    <div class="priority-item">
+                        <div class="priority-title">Digital Marketing Strategy</div>
+                        <div class="priority-due">Due: Nov 15</div>
+                    </div>
+                </div>
+
+                <!-- Active Blockers -->
+                <div class="blockers-card">
+                    <h3 class="panel-title"><span>🚨</span> Active Blockers (2)</h3>
+                    
+                    <div class="blocker-item" style="border-left: 3px solid var(--coral);">
+                        <div class="blocker-title">Regulatory Review Backlog</div>
+                        <div class="blocker-owner">Owner: Lisa Park (Compliance)</div>
+                        <div style="font-size: 11px; color: var(--coral); margin-top: 6px; font-weight: 600;">
+                            Blocking 3 deliverables
+                        </div>
+                    </div>
+
+                    <div class="blocker-item" style="border-left: 3px solid var(--gold);">
+                        <div class="blocker-title">Sales Force Recruitment</div>
+                        <div class="blocker-owner">Owner: Michael Chen (Commercial)</div>
+                        <div style="font-size: 11px; color: var(--gold); margin-top: 6px; font-weight: 600;">
+                            15% behind hiring targets
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="priorities-card">
+                    <h3 class="panel-title"><span>📊</span> Quick Stats</h3>
+                    
+                    <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                        <div style="display: flex; justify-content: space-between; padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--gray-200);">
+                            <span style="font-size: 13px; color: var(--gray-700);">Total Deliverables</span>
+                            <span style="font-size: 14px; font-weight: 700; color: var(--navy);">52</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--gray-200);">
+                            <span style="font-size: 13px; color: var(--gray-700);">Completed</span>
+                            <span style="font-size: 14px; font-weight: 700; color: var(--green);">31</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--gray-200);">
+                            <span style="font-size: 13px; color: var(--gray-700);">In Progress</span>
+                            <span style="font-size: 14px; font-weight: 700; color: var(--sky-blue);">15</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--gray-200);">
+                            <span style="font-size: 13px; color: var(--gray-700);">At Risk</span>
+                            <span style="font-size: 14px; font-weight: 700; color: var(--gold);">4</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="font-size: 13px; color: var(--gray-700);">Overdue</span>
+                            <span style="font-size: 14px; font-weight: 700; color: var(--coral);">2</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+</body>
+</html>

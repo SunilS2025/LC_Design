@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Launch Copilot - UI Design Package</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #014184 0%, #5CBAE5 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 60px;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #014184;
+            font-weight: 800;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 20px;
+            opacity: 0.9;
+        }
+
+        .screen-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .screen-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .screen-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+        }
+
+        .screen-preview {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            background: linear-gradient(135deg, #F8FAFB 0%, #E8F5FB 100%);
+        }
+
+        .screen-info {
+            padding: 24px;
+        }
+
+        .screen-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #014184;
+            margin-bottom: 8px;
+        }
+
+        .screen-description {
+            font-size: 14px;
+            color: #6B7A88;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .screen-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-primary {
+            background: #E8F5FB;
+            color: #014184;
+        }
+
+        .badge-complete {
+            background: #F4F9EC;
+            color: #5A8C1E;
+        }
+
+        .resources {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        }
+
+        .resources h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #014184;
+            margin-bottom: 24px;
+        }
+
+        .resource-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: #F8FAFB;
+            border-radius: 12px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .resource-item:hover {
+            background: #E8F5FB;
+            transform: translateX(4px);
+        }
+
+        .resource-icon {
+            font-size: 24px;
+        }
+
+        .resource-info {
+            flex: 1;
+        }
+
+        .resource-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #014184;
+            margin-bottom: 2px;
+        }
+
+        .resource-type {
+            font-size: 12px;
+            color: #6B7A88;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 60px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 32px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+            }
+
+            .screen-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">LC</div>
+                <div class="logo-text">Launch Copilot</div>
+            </div>
+            <h1>Complete UI Design Package</h1>
+            <p class="subtitle">All 5 screens • Clariem brand colors • Asana-inspired design • Ready to build</p>
+        </header>
+
+        <div class="screen-grid">
+            <a href="home.html" class="screen-card">
+                <div class="screen-preview">🏠</div>
+                <div class="screen-info">
+                    <div class="screen-title">Home Dashboard</div>
+                    <div class="screen-description">
+                        Central command center with priority dashboard, milestones, and quick insights. Personalized to show what matters most.
+                    </div>
+                    <div class="screen-meta">
+                        <span class="badge badge-complete">✓ Complete</span>
+                        <span class="badge badge-primary">24KB</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="guide.html" class="screen-card">
+                <div class="screen-preview">📚</div>
+                <div class="screen-info">
+                    <div class="screen-title">Guide Mode</div>
+                    <div class="screen-description">
+                        Framework-based navigation with best practices, pitfalls to avoid, and template library. Intelligence at every step.
+                    </div>
+                    <div class="screen-meta">
+                        <span class="badge badge-complete">✓ Complete</span>
+                        <span class="badge badge-primary">19KB</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="builder.html" class="screen-card">
+                <div class="screen-preview">🛠️</div>
+                <div class="screen-info">
+                    <div class="screen-title">Builder Mode</div>
+                    <div class="screen-description">
+                        Create deliverables with AI assistance. Template selector, workboard, and copilot panel for intelligent content creation.
+                    </div>
+                    <div class="screen-meta">
+                        <span class="badge badge-complete">✓ Complete</span>
+                        <span class="badge badge-primary">24KB</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="review.html" class="screen-card">
+                <div class="screen-preview">✓</div>
+                <div class="screen-info">
+                    <div class="screen-title">Review Mode</div>
+                    <div class="screen-description">
+                        Launch readiness dashboard with 67% score, critical success factors, make-or-break checklist, and team sign-offs.
+                    </div>
+                    <div class="screen-meta">
+                        <span class="badge badge-complete">✓ Complete</span>
+                        <span class="badge badge-primary">22KB</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="orchestrator.html" class="screen-card">
+                <div class="screen-preview">📊</div>
+                <div class="screen-info">
+                    <div class="screen-title">Orchestrator Mode</div>
+                    <div class="screen-description">
+                        Master timeline with Gantt-style visualization, phase tracking, milestone markers, priorities, and blocker management.
+                    </div>
+                    <div class="screen-meta">
+                        <span class="badge badge-complete">✓ Complete</span>
+                        <span class="badge badge-primary">21KB</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="resources">
+            <h2>📦 Package Resources</h2>
+            <div class="resource-list">
+                <div class="resource-item">
+                    <span class="resource-icon">🎨</span>
+                    <div class="resource-info">
+                        <div class="resource-name">Design System CSS</div>
+                        <div class="resource-type">launch-copilot-design-system.css</div>
+                    </div>
+                </div>
+
+                <div class="resource-item">
+                    <span class="resource-icon">📖</span>
+                    <div class="resource-info">
+                        <div class="resource-name">Complete Documentation</div>
+                        <div class="resource-type">README.md</div>
+                    </div>
+                </div>
+
+                <div class="resource-item">
+                    <span class="resource-icon">🎯</span>
+                    <div class="resource-info">
+                        <div class="resource-name">Clariem Color Palette</div>
+                        <div class="resource-type">Sky Blue, Gold, Navy, Sage</div>
+                    </div>
+                </div>
+
+                <div class="resource-item">
+                    <span class="resource-icon">📱</span>
+                    <div class="resource-info">
+                        <div class="resource-name">Responsive Design</div>
+                        <div class="resource-type">Desktop, Tablet, Mobile</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p><strong>Launch Copilot UI Design Package v1.0</strong></p>
+            <p>Created November 1, 2025 • Ready for Development</p>
+        </footer>
+    </div>
+</body>
+</html>
