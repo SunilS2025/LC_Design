@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Builder Mode - Launch Copilot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="launch-copilot-design-system.css">
+    <style>
+        .builder-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            gap: var(--spacing-lg);
+            height: calc(100vh - var(--topbar-height) - 64px);
+        }
+
+        /* Template Panel */
+        .template-panel {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            overflow-y: auto;
+        }
+
+        .template-header {
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .template-category {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .category-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .template-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .template-item:hover {
+            background: var(--sky-blue-light);
+            border-color: var(--sky-blue);
+            transform: translateX(4px);
+        }
+
+        .template-item.active {
+            background: var(--sky-blue-light);
+            border-color: var(--sky-blue);
+        }
+
+        .template-icon {
+            font-size: 18px;
+        }
+
+        .template-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        /* Workboard */
+        .workboard {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            overflow-y: auto;
+        }
+
+        .workboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-2xl);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .workboard-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--navy);
+        }
+
+        .workboard-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .editor-toolbar {
+            display: flex;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md);
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .toolbar-btn {
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .toolbar-btn:hover {
+            background: var(--sky-blue-light);
+            border-color: var(--sky-blue);
+        }
+
+        .content-section {
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .ai-suggest-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--gold-light);
+            border: 1px solid var(--gold);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--navy);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .ai-suggest-btn:hover {
+            background: var(--gold);
+            color: white;
+        }
+
+        .editable-content {
+            padding: var(--spacing-lg);
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--gray-800);
+            min-height: 120px;
+            cursor: text;
+        }
+
+        .editable-content:focus {
+            outline: none;
+            border-color: var(--sky-blue);
+            box-shadow: 0 0 0 3px rgba(92, 186, 229, 0.1);
+            background: white;
+        }
+
+        /* AI Copilot Panel */
+        .copilot-panel {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            overflow-y: auto;
+        }
+
+        .copilot-header {
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .copilot-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-badge {
+            padding: 3px 8px;
+            background: var(--gold);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 10px;
+            text-transform: uppercase;
+        }
+
+        .suggestion-card {
+            padding: var(--spacing-lg);
+            background: var(--gold-light);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .suggestion-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .suggestion-text {
+            font-size: 12px;
+            color: var(--gray-700);
+            line-height: 1.6;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .suggestion-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .action-btn-sm {
+            padding: 6px 12px;
+            background: white;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .action-btn-sm:hover {
+            background: var(--sky-blue);
+            color: white;
+            border-color: var(--sky-blue);
+        }
+
+        .best-practice-tip {
+            padding: var(--spacing-md);
+            background: #F4F9EC;
+            border-left: 3px solid var(--green);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .tip-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #5A8C1E;
+            margin-bottom: 4px;
+        }
+
+        .tip-text {
+            font-size: 11px;
+            color: var(--gray-700);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1024px) {
+            .builder-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .template-panel, .copilot-panel {
+                height: auto;
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="logo">
+                <div class="logo-icon">LC</div>
+                <div class="logo-text">Launch Copilot</div>
+            </a>
+        </div>
+
+        <nav class="nav-section">
+            <div class="nav-section-label">Main</div>
+            <a href="home.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Home</span>
+            </a>
+            <a href="guide.html" class="nav-item">
+                <span class="nav-icon">📚</span>
+                <span>Guide</span>
+            </a>
+            <a href="builder.html" class="nav-item active">
+                <span class="nav-icon">🛠️</span>
+                <span>Builder</span>
+            </a>
+            <a href="review.html" class="nav-item">
+                <span class="nav-icon">✓</span>
+                <span>Review</span>
+            </a>
+            <a href="orchestrator.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Orchestrate</span>
+                <span class="nav-badge">2</span>
+            </a>
+        </nav>
+
+        <nav class="nav-section">
+            <div class="nav-section-label">Quick Access</div>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📋</span>
+                <span>My Deliverables</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">💡</span>
+                <span>My Best Practices</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📁</span>
+                <span>My Artifacts</span>
+            </a>
+        </nav>
+
+        <nav class="nav-section" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📖</span>
+                <span>Launch Plan</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="project-selector">
+            <span class="project-icon">💊</span>
+            <span class="project-name">ADZENYS XR Launch</span>
+            <span style="font-size: 12px; opacity: 0.6;">▼</span>
+        </div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search deliverables, people, or content...">
+        </div>
+
+        <div class="top-bar-actions">
+            <button class="icon-button">
+                <span>⚡</span>
+            </button>
+            <button class="icon-button">
+                <span>🔔</span>
+                <span class="notification-badge">3</span>
+            </button>
+            <button class="icon-button">
+                <span>❓</span>
+            </button>
+            <div class="user-menu">
+                <img src="https://ui-avatars.com/api/?name=Sarah+Johnson&background=5CBAE5&color=fff" alt="User" class="user-avatar">
+                <span class="user-name">Sarah J.</span>
+                <span style="font-size: 12px; opacity: 0.6;">▼</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <div class="builder-layout">
+            <!-- Template Selector -->
+            <aside class="template-panel">
+                <div class="template-header">
+                    <h3 style="font-size: 14px; font-weight: 700; color: var(--navy);">Templates</h3>
+                </div>
+
+                <div class="template-category">
+                    <div class="category-title">Strategic Documents</div>
+                    <div class="template-item active">
+                        <span class="template-icon">📊</span>
+                        <span class="template-name">Value Proposition</span>
+                    </div>
+                    <div class="template-item">
+                        <span class="template-icon">🎯</span>
+                        <span class="template-name">Brand Strategy</span>
+                    </div>
+                    <div class="template-item">
+                        <span class="template-icon">💰</span>
+                        <span class="template-name">Pricing Strategy</span>
+                    </div>
+                    <div class="template-item">
+                        <span class="template-icon">📈</span>
+                        <span class="template-name">Market Assessment</span>
+                    </div>
+                </div>
+
+                <div class="template-category">
+                    <div class="category-title">Tactical Plans</div>
+                    <div class="template-item">
+                        <span class="template-icon">👥</span>
+                        <span class="template-name">KOL Engagement</span>
+                    </div>
+                    <div class="template-item">
+                        <span class="template-icon">📱</span>
+                        <span class="template-name">Digital Strategy</span>
+                    </div>
+                    <div class="template-item">
+                        <span class="template-icon">🏥</span>
+                        <span class="template-name">Medical Affairs</span>
+                    </div>
+                    <div class="template-item">
+                        <span class="template-icon">💊</span>
+                        <span class="template-name">Patient Support</span>
+                    </div>
+                </div>
+
+                <div class="template-category">
+                    <div class="category-title">Market Access</div>
+                    <div class="template-item">
+                        <span class="template-icon">💳</span>
+                        <span class="template-name">Payer Strategy</span>
+                    </div>
+                    <div class="template-item">
+                        <span class="template-icon">📋</span>
+                        <span class="template-name">HEOR Plan</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Workboard -->
+            <section class="workboard">
+                <div class="workboard-header">
+                    <div>
+                        <div class="workboard-title">Value Proposition</div>
+                        <div style="font-size: 13px; color: var(--gray-600); margin-top: 4px;">
+                            ADZENYS XR Launch • Phase 2: Opportunity
+                        </div>
+                    </div>
+                    <div class="workboard-actions">
+                        <button class="btn btn-secondary">Save Draft</button>
+                        <button class="btn btn-primary">Submit for Review</button>
+                    </div>
+                </div>
+
+                <div class="editor-toolbar">
+                    <button class="toolbar-btn">📝 Edit</button>
+                    <button class="toolbar-btn">💬 Comment</button>
+                    <button class="toolbar-btn">🔗 Link</button>
+                    <button class="toolbar-btn">📎 Attach</button>
+                    <button class="toolbar-btn">📊 Insert Chart</button>
+                    <button class="toolbar-btn">🤖 AI Assist</button>
+                </div>
+
+                <!-- Executive Summary -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Executive Summary</h3>
+                        <button class="ai-suggest-btn">
+                            <span>✨</span>
+                            <span>AI Suggestions</span>
+                        </button>
+                    </div>
+                    <div class="editable-content" contenteditable="true">
+                        ADZENYS XR addresses a critical unmet need in ADHD management by offering extended-release amphetamine therapy with unique once-daily dosing flexibility. Our value proposition centers on three key pillars: superior efficacy demonstrated in clinical trials, differentiated patient convenience through flexible administration options, and comprehensive support programs that improve adherence and outcomes.
+                    </div>
+                </div>
+
+                <!-- Clinical Differentiation -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Clinical Differentiation</h3>
+                        <button class="ai-suggest-btn">
+                            <span>✨</span>
+                            <span>AI Suggestions</span>
+                        </button>
+                    </div>
+                    <div class="editable-content" contenteditable="true">
+                        • Extended-release formulation providing 16+ hours of symptom control
+                        • Clinical trial data demonstrating non-inferiority to leading competitors
+                        • Flexible dosing options that accommodate individual patient needs
+                        • Lower incidence of common side effects compared to IR formulations
+                    </div>
+                </div>
+
+                <!-- Patient & Provider Value -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Patient & Provider Value</h3>
+                        <button class="ai-suggest-btn">
+                            <span>✨</span>
+                            <span>AI Suggestions</span>
+                        </button>
+                    </div>
+                    <div class="editable-content" contenteditable="true">
+                        For Patients: Once-daily dosing eliminates the need for multiple doses, reducing stigma and improving adherence. Comprehensive patient support program provides education, financial assistance, and ongoing monitoring.
+
+                        For Providers: Simplified prescribing with clear dosing guidelines, robust clinical data supporting efficacy and safety, and dedicated medical liaison support for complex cases.
+                    </div>
+                </div>
+
+                <!-- Economic Value -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Economic Value</h3>
+                        <button class="ai-suggest-btn">
+                            <span>✨</span>
+                            <span>AI Suggestions</span>
+                        </button>
+                    </div>
+                    <div class="editable-content" contenteditable="true">
+                        Competitive pricing aligned with therapeutic class leaders, supported by comprehensive copay assistance program ensuring patient affordability. Improved adherence translates to better outcomes and lower total cost of care for payers through reduced emergency visits and improved productivity.
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Copilot Panel -->
+            <aside class="copilot-panel">
+                <div class="copilot-header">
+                    <div class="copilot-title">
+                        <span>🤖</span>
+                        <span>AI Copilot</span>
+                        <span class="ai-badge">Powered by Claude</span>
+                    </div>
+                </div>
+
+                <!-- Active Suggestions -->
+                <div style="margin-bottom: var(--spacing-2xl);">
+                    <h4 style="font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: var(--spacing-md);">
+                        Active Suggestions (3)
+                    </h4>
+
+                    <div class="suggestion-card">
+                        <div class="suggestion-title">Strengthen Clinical Claims</div>
+                        <div class="suggestion-text">
+                            Consider adding specific efficacy metrics from your pivotal trial (e.g., ADHD-RS score improvements) to make clinical differentiation more concrete.
+                        </div>
+                        <div class="suggestion-actions">
+                            <button class="action-btn-sm">Apply</button>
+                            <button class="action-btn-sm">Dismiss</button>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-card">
+                        <div class="suggestion-title">Add Competitive Context</div>
+                        <div class="suggestion-text">
+                            Your value proposition would benefit from explicit comparison to key competitors. Would you like me to suggest comparison points?
+                        </div>
+                        <div class="suggestion-actions">
+                            <button class="action-btn-sm">Apply</button>
+                            <button class="action-btn-sm">Dismiss</button>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-card">
+                        <div class="suggestion-title">Quantify Economic Value</div>
+                        <div class="suggestion-text">
+                            Consider adding projected cost savings or ROI data to strengthen the economic value section for payers.
+                        </div>
+                        <div class="suggestion-actions">
+                            <button class="action-btn-sm">Apply</button>
+                            <button class="action-btn-sm">Dismiss</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Best Practice Tips -->
+                <div>
+                    <h4 style="font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: var(--spacing-md);">
+                        Best Practice Tips
+                    </h4>
+
+                    <div class="best-practice-tip">
+                        <div class="tip-title">✓ Keep it concise</div>
+                        <div class="tip-text">
+                            Value propositions work best when limited to 1-2 pages. Focus on what differentiates you.
+                        </div>
+                    </div>
+
+                    <div class="best-practice-tip">
+                        <div class="tip-title">✓ Validate with customers</div>
+                        <div class="tip-text">
+                            Test your value prop with 5-10 physicians and payers before finalizing.
+                        </div>
+                    </div>
+
+                    <div class="best-practice-tip">
+                        <div class="tip-title">✓ Use clear language</div>
+                        <div class="tip-text">
+                            Avoid jargon. Write for both clinical and non-clinical stakeholders.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div style="margin-top: var(--spacing-2xl); padding-top: var(--spacing-xl); border-top: 1px solid var(--gray-200);">
+                    <button class="btn btn-gold" style="width: 100%; justify-content: center;">
+                        <span>✨</span>
+                        <span>Generate Full Draft</span>
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Dashboard - Launch Copilot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="launch-copilot-design-system.css">
+    <style>
+        /* Hero Section */
+        .hero-section {
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .search-area {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+
+        .main-search-input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 15px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            transition: all 0.15s ease;
+        }
+
+        .main-search-input:focus {
+            outline: none;
+            border-color: var(--sky-blue);
+            box-shadow: 0 0 0 3px rgba(92, 186, 229, 0.1);
+        }
+
+        .main-search-input::placeholder {
+            color: var(--gray-400);
+        }
+
+        .quick-actions-label {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin: 20px 0 14px;
+            font-weight: 500;
+        }
+
+        .action-cards {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .action-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 18px 14px;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            border-color: var(--sky-blue);
+            background: var(--sky-blue-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(92, 186, 229, 0.12);
+        }
+
+        .action-icon {
+            font-size: 28px;
+            opacity: 0.9;
+        }
+
+        .action-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--navy);
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        /* Priority Dashboard */
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .priority-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .priority-column {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .column-header.needs-attention {
+            background: #FFF1F0;
+            color: #D13024;
+        }
+
+        .column-header.in-progress {
+            background: var(--sky-blue-light);
+            color: var(--navy);
+        }
+
+        .column-header.completed {
+            background: #F4F9EC;
+            color: #5A8C1E;
+        }
+
+        .progress-card {
+            background: white;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            transition: all 0.15s ease;
+        }
+
+        .progress-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .progress-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+
+        .progress-card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 6px;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+            font-size: 12px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--gray-600);
+        }
+
+        .meta-label {
+            font-weight: 500;
+        }
+
+        .meta-value {
+            color: var(--gray-900);
+        }
+
+        .due-urgent {
+            color: var(--coral);
+            font-weight: 700;
+        }
+
+        /* Milestones */
+        .milestone-item {
+            display: flex;
+            gap: 14px;
+            padding: 14px 18px;
+            background: var(--gold-light);
+            border-radius: var(--radius-md);
+            border-left: 3px solid var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .milestone-date {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gold);
+            min-width: 65px;
+        }
+
+        .milestone-details {
+            flex: 1;
+        }
+
+        .milestone-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 3px;
+        }
+
+        .milestone-countdown {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        /* Insights */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .insight-card {
+            text-align: center;
+            padding: 24px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+
+        .insight-metric {
+            font-size: 44px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--sky-blue), var(--navy));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .insight-label {
+            font-size: 13px;
+            color: var(--gray-600);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .insight-sublabel {
+            font-size: 11px;
+            color: var(--gray-500);
+        }
+
+        @media (max-width: 1024px) {
+            .action-cards {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .priority-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .action-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dark Sidebar - Asana Style -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="logo">
+                <div class="logo-icon">LC</div>
+                <div class="logo-text">Launch Copilot</div>
+            </a>
+        </div>
+
+        <nav class="nav-section">
+            <div class="nav-section-label">Main</div>
+            <a href="home.html" class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span>Home</span>
+            </a>
+            <a href="guide.html" class="nav-item">
+                <span class="nav-icon">📚</span>
+                <span>Guide</span>
+            </a>
+            <a href="builder.html" class="nav-item">
+                <span class="nav-icon">🛠️</span>
+                <span>Builder</span>
+            </a>
+            <a href="review.html" class="nav-item">
+                <span class="nav-icon">✓</span>
+                <span>Review</span>
+            </a>
+            <a href="orchestrator.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Orchestrate</span>
+                <span class="nav-badge">2</span>
+            </a>
+        </nav>
+
+        <nav class="nav-section">
+            <div class="nav-section-label">Quick Access</div>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📋</span>
+                <span>My Deliverables</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">💡</span>
+                <span>My Best Practices</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📁</span>
+                <span>My Artifacts</span>
+            </a>
+        </nav>
+
+        <nav class="nav-section" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📖</span>
+                <span>Launch Plan</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Slim Top Bar -->
+    <header class="top-bar">
+        <div class="project-selector">
+            <span class="project-icon">💊</span>
+            <span class="project-name">ADZENYS XR Launch</span>
+            <span style="font-size: 12px; opacity: 0.6;">▼</span>
+        </div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search deliverables, people, or content...">
+        </div>
+
+        <div class="top-bar-actions">
+            <button class="icon-button">
+                <span>⚡</span>
+            </button>
+            <button class="icon-button">
+                <span>🔔</span>
+                <span class="notification-badge">3</span>
+            </button>
+            <button class="icon-button">
+                <span>❓</span>
+            </button>
+            <div class="user-menu">
+                <img src="https://ui-avatars.com/api/?name=Sarah+Johnson&background=5CBAE5&color=fff" alt="User" class="user-avatar">
+                <span class="user-name">Sarah J.</span>
+                <span style="font-size: 12px; opacity: 0.6;">▼</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h1 class="page-title">What matters to you most, right now?</h1>
+            
+            <div class="search-area">
+                <input type="text" class="main-search-input" placeholder="Search or select quick action...">
+                
+                <div class="quick-actions-label">Quick Actions</div>
+                <div class="action-cards">
+                    <a href="#" class="action-card">
+                        <span class="action-icon">📋</span>
+                        <span class="action-label">Create Deliverable</span>
+                    </a>
+                    <a href="#" class="action-card">
+                        <span class="action-icon">✓</span>
+                        <span class="action-label">Review Status</span>
+                    </a>
+                    <a href="#" class="action-card">
+                        <span class="action-icon">📊</span>
+                        <span class="action-label">View Timeline</span>
+                    </a>
+                    <a href="#" class="action-card">
+                        <span class="action-icon">💡</span>
+                        <span class="action-label">Get Guidance</span>
+                    </a>
+                    <a href="#" class="action-card">
+                        <span class="action-icon">📈</span>
+                        <span class="action-label">Track Progress</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Priority Dashboard -->
+        <section>
+            <h2 class="section-title"><span>📌</span> Your Priority Dashboard</h2>
+            
+            <div class="priority-grid">
+                <!-- Needs Attention Column -->
+                <div class="priority-column">
+                    <div class="column-header needs-attention">
+                        <span>⚠️</span>
+                        <span>Needs Attention</span>
+                        <span style="margin-left: auto;">(2)</span>
+                    </div>
+
+                    <div class="progress-card">
+                        <div class="progress-card-header">
+                            <div>
+                                <div class="progress-card-title">Reimbursement Strategy</div>
+                                <span class="badge badge-risk">At Risk</span>
+                            </div>
+                        </div>
+                        <div class="card-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Owner:</span>
+                                <span class="meta-value">Market Access Team</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Due:</span>
+                                <span class="meta-value due-urgent">Nov 10 (9 days)</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-bar-fill" style="width: 40%;"></div>
+                            </div>
+                            <div class="progress-text">40%</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-card">
+                        <div class="progress-card-header">
+                            <div>
+                                <div class="progress-card-title">Field Training Materials</div>
+                                <span class="badge badge-overdue">Overdue</span>
+                            </div>
+                        </div>
+                        <div class="card-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Owner:</span>
+                                <span class="meta-value">Commercial Team</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Due:</span>
+                                <span class="meta-value due-urgent">Oct 28 (Overdue)</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-bar-fill" style="width: 65%;"></div>
+                            </div>
+                            <div class="progress-text">65%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- In Progress Column -->
+                <div class="priority-column">
+                    <div class="column-header in-progress">
+                        <span>📈</span>
+                        <span>In Progress</span>
+                        <span style="margin-left: auto;">(4)</span>
+                    </div>
+
+                    <div class="progress-card">
+                        <div class="progress-card-header">
+                            <div>
+                                <div class="progress-card-title">Medical Affairs Plan</div>
+                                <span class="badge badge-progress">In Progress</span>
+                            </div>
+                        </div>
+                        <div class="card-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Owner:</span>
+                                <span class="meta-value">Dr. Sarah Thompson</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Due:</span>
+                                <span class="meta-value">Nov 20</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-bar-fill" style="width: 75%;"></div>
+                            </div>
+                            <div class="progress-text">75%</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-card">
+                        <div class="progress-card-header">
+                            <div>
+                                <div class="progress-card-title">Payer Value Story</div>
+                                <span class="badge badge-progress">In Progress</span>
+                            </div>
+                        </div>
+                        <div class="card-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Owner:</span>
+                                <span class="meta-value">Market Access</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Due:</span>
+                                <span class="meta-value">Dec 1</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-bar-fill" style="width: 50%;"></div>
+                            </div>
+                            <div class="progress-text">50%</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-card">
+                        <div class="progress-card-header">
+                            <div>
+                                <div class="progress-card-title">Digital Marketing Strategy</div>
+                                <span class="badge badge-progress">In Progress</span>
+                            </div>
+                        </div>
+                        <div class="card-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Owner:</span>
+                                <span class="meta-value">Marketing Team</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Due:</span>
+                                <span class="meta-value">Nov 15</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-bar-fill" style="width: 60%;"></div>
+                            </div>
+                            <div class="progress-text">60%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Completed Column -->
+                <div class="priority-column">
+                    <div class="column-header completed">
+                        <span>✓</span>
+                        <span>Completed This Week</span>
+                        <span style="margin-left: auto;">(1)</span>
+                    </div>
+
+                    <div class="progress-card">
+                        <div class="progress-card-header">
+                            <div>
+                                <div class="progress-card-title">Target Product Profile</div>
+                                <span class="badge badge-complete">Complete</span>
+                            </div>
+                        </div>
+                        <div class="card-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Owner:</span>
+                                <span class="meta-value">Product Team</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Completed:</span>
+                                <span class="meta-value">Oct 30</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-bar-fill" style="width: 100%;"></div>
+                            </div>
+                            <div class="progress-text">100%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upcoming Milestones -->
+        <section>
+            <h2 class="section-title"><span>📅</span> Upcoming Milestones</h2>
+            
+            <div class="card">
+                <div class="milestone-item">
+                    <div class="milestone-date">Nov 20</div>
+                    <div class="milestone-details">
+                        <div class="milestone-title">Steering Committee Review</div>
+                        <div class="milestone-countdown">19 days away</div>
+                    </div>
+                </div>
+
+                <div class="milestone-item">
+                    <div class="milestone-date">Dec 5</div>
+                    <div class="milestone-details">
+                        <div class="milestone-title">Phase 2 Completion - Opportunity Definition</div>
+                        <div class="milestone-countdown">34 days away</div>
+                    </div>
+                </div>
+
+                <div class="milestone-item">
+                    <div class="milestone-date">Jan 15</div>
+                    <div class="milestone-details">
+                        <div class="milestone-title">Strategy Finalization</div>
+                        <div class="milestone-countdown">75 days away</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Insights -->
+        <section>
+            <h2 class="section-title"><span>📊</span> Quick Insights</h2>
+            
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-metric">67%</div>
+                    <div class="insight-label">Overall Readiness</div>
+                    <div class="insight-sublabel">Launch readiness score</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-metric">8/10</div>
+                    <div class="insight-label">CSFs On Track</div>
+                    <div class="insight-sublabel">Critical success factors</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-metric">52</div>
+                    <div class="insight-label">Days to Launch</div>
+                    <div class="insight-sublabel">Target: Jan 22, 2026</div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

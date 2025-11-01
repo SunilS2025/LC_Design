@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Mode - Launch Copilot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="launch-copilot-design-system.css">
+    <style>
+        .review-hero {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            margin-bottom: var(--spacing-xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            text-align: center;
+        }
+
+        .readiness-score {
+            font-size: 72px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--sky-blue), var(--navy));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .readiness-label {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .readiness-sublabel {
+            font-size: 14px;
+            color: var(--gray-600);
+        }
+
+        .csf-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .csf-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+
+        .csf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .csf-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        .csf-status {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .csf-status.on-track {
+            background: #F4F9EC;
+            color: #5A8C1E;
+        }
+
+        .csf-status.at-risk {
+            background: var(--gold-light);
+            color: #B87503;
+        }
+
+        .csf-status.delayed {
+            background: #FFF1F0;
+            color: #D13024;
+        }
+
+        .csf-details {
+            font-size: 13px;
+            color: var(--gray-700);
+            line-height: 1.6;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .make-break-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            margin-bottom: var(--spacing-2xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+
+        .make-break-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .make-break-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+            padding: var(--spacing-lg);
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+        }
+
+        .mb-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .mb-content {
+            flex: 1;
+        }
+
+        .mb-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .mb-status {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .mb-status.on-track {
+            color: #5A8C1E;
+        }
+
+        .mb-status.at-risk {
+            color: #B87503;
+        }
+
+        .mb-status.delayed {
+            color: #D13024;
+        }
+
+        .signoff-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+
+        .signoff-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .signoff-item:last-child {
+            border-bottom: none;
+        }
+
+        .signoff-dept {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .signoff-name {
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+
+        @media (max-width: 1024px) {
+            .csf-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="logo">
+                <div class="logo-icon">LC</div>
+                <div class="logo-text">Launch Copilot</div>
+            </a>
+        </div>
+
+        <nav class="nav-section">
+            <div class="nav-section-label">Main</div>
+            <a href="home.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Home</span>
+            </a>
+            <a href="guide.html" class="nav-item">
+                <span class="nav-icon">📚</span>
+                <span>Guide</span>
+            </a>
+            <a href="builder.html" class="nav-item">
+                <span class="nav-icon">🛠️</span>
+                <span>Builder</span>
+            </a>
+            <a href="review.html" class="nav-item active">
+                <span class="nav-icon">✓</span>
+                <span>Review</span>
+            </a>
+            <a href="orchestrator.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Orchestrate</span>
+                <span class="nav-badge">2</span>
+            </a>
+        </nav>
+
+        <nav class="nav-section">
+            <div class="nav-section-label">Quick Access</div>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📋</span>
+                <span>My Deliverables</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">💡</span>
+                <span>My Best Practices</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📁</span>
+                <span>My Artifacts</span>
+            </a>
+        </nav>
+
+        <nav class="nav-section" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📖</span>
+                <span>Launch Plan</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="project-selector">
+            <span class="project-icon">💊</span>
+            <span class="project-name">ADZENYS XR Launch</span>
+            <span style="font-size: 12px; opacity: 0.6;">▼</span>
+        </div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search deliverables, people, or content...">
+        </div>
+
+        <div class="top-bar-actions">
+            <button class="icon-button">
+                <span>⚡</span>
+            </button>
+            <button class="icon-button">
+                <span>🔔</span>
+                <span class="notification-badge">3</span>
+            </button>
+            <button class="icon-button">
+                <span>❓</span>
+            </button>
+            <div class="user-menu">
+                <img src="https://ui-avatars.com/api/?name=Sarah+Johnson&background=5CBAE5&color=fff" alt="User" class="user-avatar">
+                <span class="user-name">Sarah J.</span>
+                <span style="font-size: 12px; opacity: 0.6;">▼</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <h1 style="font-size: 32px; font-weight: 800; color: var(--navy); margin-bottom: var(--spacing-2xl);">Launch Readiness Review</h1>
+
+        <!-- Readiness Score Hero -->
+        <div class="review-hero">
+            <div class="readiness-score">67%</div>
+            <div class="readiness-label">Overall Launch Readiness</div>
+            <div class="readiness-sublabel">Last updated: November 1, 2025</div>
+        </div>
+
+        <!-- Critical Success Factors -->
+        <section>
+            <h2 style="font-size: 24px; font-weight: 700; color: var(--navy); margin-bottom: var(--spacing-xl); display: flex; align-items: center; gap: 10px;">
+                <span>📋</span> Critical Success Factors (8/10 On Track)
+            </h2>
+
+            <div class="csf-grid">
+                <div class="csf-card">
+                    <div class="csf-header">
+                        <div class="csf-title">Market Access Strategy</div>
+                        <div class="csf-status on-track">✓ On Track</div>
+                    </div>
+                    <div class="csf-details">
+                        Payer engagement plan complete. Early feedback positive from top 3 payers. Coverage pathways identified.
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 85%;"></div>
+                        </div>
+                        <div class="progress-text">85%</div>
+                    </div>
+                </div>
+
+                <div class="csf-card">
+                    <div class="csf-header">
+                        <div class="csf-title">Medical Affairs Readiness</div>
+                        <div class="csf-status on-track">✓ On Track</div>
+                    </div>
+                    <div class="csf-details">
+                        MSL team hired and trained. KOL engagement plan active. Publication strategy approved.
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 90%;"></div>
+                        </div>
+                        <div class="progress-text">90%</div>
+                    </div>
+                </div>
+
+                <div class="csf-card">
+                    <div class="csf-header">
+                        <div class="csf-title">Commercial Model</div>
+                        <div class="csf-status at-risk">⚠️ At Risk</div>
+                    </div>
+                    <div class="csf-details">
+                        Sales force sizing complete but recruitment behind schedule. Training materials 70% complete.
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 60%;"></div>
+                        </div>
+                        <div class="progress-text">60%</div>
+                    </div>
+                </div>
+
+                <div class="csf-card">
+                    <div class="csf-header">
+                        <div class="csf-title">Brand Positioning</div>
+                        <div class="csf-status on-track">✓ On Track</div>
+                    </div>
+                    <div class="csf-details">
+                        Brand strategy finalized. Creative concepts tested. All materials in regulatory review.
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 80%;"></div>
+                        </div>
+                        <div class="progress-text">80%</div>
+                    </div>
+                </div>
+
+                <div class="csf-card">
+                    <div class="csf-header">
+                        <div class="csf-title">Patient Support Program</div>
+                        <div class="csf-status on-track">✓ On Track</div>
+                    </div>
+                    <div class="csf-details">
+                        Hub services contracted. Copay program designed. Patient education materials ready.
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 75%;"></div>
+                        </div>
+                        <div class="progress-text">75%</div>
+                    </div>
+                </div>
+
+                <div class="csf-card">
+                    <div class="csf-header">
+                        <div class="csf-title">Digital Ecosystem</div>
+                        <div class="csf-status on-track">✓ On Track</div>
+                    </div>
+                    <div class="csf-details">
+                        Brand website live. HCP portal in UAT. Patient app beta launched. CRM configured.
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 70%;"></div>
+                        </div>
+                        <div class="progress-text">70%</div>
+                    </div>
+                </div>
+
+                <div class="csf-card">
+                    <div class="csf-header">
+                        <div class="csf-title">Supply Chain</div>
+                        <div class="csf-status on-track">✓ On Track</div>
+                    </div>
+                    <div class="csf-details">
+                        Manufacturing validated. Distribution agreements signed. Inventory planning complete.
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 95%;"></div>
+                        </div>
+                        <div class="progress-text">95%</div>
+                    </div>
+                </div>
+
+                <div class="csf-card">
+                    <div class="csf-header">
+                        <div class="csf-title">Regulatory Compliance</div>
+                        <div class="csf-status delayed">❌ Delayed</div>
+                    </div>
+                    <div class="csf-details">
+                        Promotional review backlog. 3 key materials awaiting approval. Risk to launch timeline.
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 45%;"></div>
+                        </div>
+                        <div class="progress-text">45%</div>
+                    </div>
+                </div>
+
+                <div class="csf-card">
+                    <div class="csf-header">
+                        <div class="csf-title">Pricing Strategy</div>
+                        <div class="csf-status on-track">✓ On Track</div>
+                    </div>
+                    <div class="csf-details">
+                        WAC and ASP modeling complete. Contract pricing finalized. Gross-to-net approved.
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 100%;"></div>
+                        </div>
+                        <div class="progress-text">100%</div>
+                    </div>
+                </div>
+
+                <div class="csf-card">
+                    <div class="csf-header">
+                        <div class="csf-title">Launch Metrics</div>
+                        <div class="csf-status on-track">✓ On Track</div>
+                    </div>
+                    <div class="csf-details">
+                        KPIs defined. Dashboards built. Data sources validated. Reporting cadence set.
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 85%;"></div>
+                        </div>
+                        <div class="progress-text">85%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Make or Break Factors -->
+        <section class="make-break-section">
+            <h2 style="font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: var(--spacing-xl); display: flex; align-items: center; gap: 10px;">
+                <span>🎯</span> Make or Break Factors (6/8 Complete)
+            </h2>
+
+            <div class="make-break-list">
+                <div class="make-break-item">
+                    <span class="mb-icon">✓</span>
+                    <div class="mb-content">
+                        <div class="mb-title">FDA Approval Received</div>
+                        <div class="mb-status on-track">✓ COMPLETE</div>
+                    </div>
+                </div>
+
+                <div class="make-break-item">
+                    <span class="mb-icon">✓</span>
+                    <div class="mb-content">
+                        <div class="mb-title">Payer Contract Negotiations</div>
+                        <div class="mb-status on-track">✓ ON TRACK</div>
+                    </div>
+                </div>
+
+                <div class="make-break-item">
+                    <span class="mb-icon">⚠️</span>
+                    <div class="mb-content">
+                        <div class="mb-title">Reimbursement Strategy</div>
+                        <div class="mb-status at-risk">⚠️ AT RISK</div>
+                    </div>
+                </div>
+
+                <div class="make-break-item">
+                    <span class="mb-icon">✓</span>
+                    <div class="mb-content">
+                        <div class="mb-title">KOL Advocacy Program</div>
+                        <div class="mb-status on-track">✓ ON TRACK</div>
+                    </div>
+                </div>
+
+                <div class="make-break-item">
+                    <span class="mb-icon">✓</span>
+                    <div class="mb-content">
+                        <div class="mb-title">Distribution Network</div>
+                        <div class="mb-status on-track">✓ ON TRACK</div>
+                    </div>
+                </div>
+
+                <div class="make-break-item">
+                    <span class="mb-icon">❌</span>
+                    <div class="mb-content">
+                        <div class="mb-title">Field Force Hired & Trained</div>
+                        <div class="mb-status delayed">❌ DELAYED</div>
+                    </div>
+                </div>
+
+                <div class="make-break-item">
+                    <span class="mb-icon">✓</span>
+                    <div class="mb-content">
+                        <div class="mb-title">Patient Support Infrastructure</div>
+                        <div class="mb-status on-track">✓ ON TRACK</div>
+                    </div>
+                </div>
+
+                <div class="make-break-item">
+                    <span class="mb-icon">✓</span>
+                    <div class="mb-content">
+                        <div class="mb-title">Launch Campaign Creative</div>
+                        <div class="mb-status on-track">✓ ON TRACK</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Team Sign-Offs -->
+        <section class="signoff-section">
+            <h2 style="font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: var(--spacing-xl); display: flex; align-items: center; gap: 10px;">
+                <span>✍️</span> Team Sign-Offs
+            </h2>
+
+            <div class="signoff-item">
+                <div>
+                    <div class="signoff-dept">Medical Affairs</div>
+                    <div class="signoff-name">Dr. Sarah Thompson - Nov 1, 2025</div>
+                </div>
+                <span style="color: var(--green); font-size: 24px;">✓</span>
+            </div>
+
+            <div class="signoff-item">
+                <div>
+                    <div class="signoff-dept">Commercial</div>
+                    <div class="signoff-name">Michael Chen - Oct 30, 2025</div>
+                </div>
+                <span style="color: var(--green); font-size: 24px;">✓</span>
+            </div>
+
+            <div class="signoff-item">
+                <div>
+                    <div class="signoff-dept">Market Access</div>
+                    <div class="signoff-name">Pending review from John Davis</div>
+                </div>
+                <span style="color: var(--gold); font-size: 24px;">⏱️</span>
+            </div>
+
+            <div class="signoff-item">
+                <div>
+                    <div class="signoff-dept">Regulatory & Compliance</div>
+                    <div class="signoff-name">Lisa Park - Nov 1, 2025</div>
+                </div>
+                <span style="color: var(--green); font-size: 24px;">✓</span>
+            </div>
+
+            <div class="signoff-item" style="background: var(--gold-light); border-radius: var(--radius-md); margin-top: var(--spacing-lg);">
+                <div>
+                    <div class="signoff-dept">Executive Approval</div>
+                    <div class="signoff-name">Scheduled for Nov 20 Steering Committee</div>
+                </div>
+                <span style="color: var(--gold); font-size: 24px;">📅</span>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide Mode - Launch Copilot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="launch-copilot-design-system.css">
+    <style>
+        .guide-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: var(--spacing-xl);
+            height: calc(100vh - var(--topbar-height) - 64px);
+        }
+
+        /* Framework Navigator */
+        .framework-panel {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            overflow-y: auto;
+        }
+
+        .framework-header {
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .framework-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .framework-subtitle {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        .phase-item {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .phase-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .phase-header:hover {
+            background: var(--sky-blue-light);
+        }
+
+        .phase-header.active {
+            background: var(--sky-blue-light);
+            border-left: 3px solid var(--sky-blue);
+        }
+
+        .phase-icon {
+            font-size: 18px;
+        }
+
+        .phase-title {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        .phase-status {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--gray-600);
+        }
+
+        .jobs-list {
+            margin-top: var(--spacing-sm);
+            padding-left: var(--spacing-xl);
+        }
+
+        .job-item {
+            padding: 8px 12px;
+            margin-bottom: 4px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 13px;
+            color: var(--gray-700);
+        }
+
+        .job-item:hover {
+            background: var(--gray-50);
+            color: var(--sky-blue);
+        }
+
+        .job-item.active {
+            background: var(--sky-blue-light);
+            color: var(--navy);
+            font-weight: 600;
+        }
+
+        /* Guidance Panel */
+        .guidance-panel {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            overflow-y: auto;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .guidance-header {
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .guidance-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .guidance-description {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--gray-700);
+        }
+
+        .section-block {
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .section-block-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .best-practice-item {
+            padding: var(--spacing-lg);
+            background: #F4F9EC;
+            border-left: 3px solid var(--green);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .best-practice-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #5A8C1E;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .best-practice-desc {
+            font-size: 13px;
+            color: var(--gray-700);
+            line-height: 1.6;
+        }
+
+        .pitfall-item {
+            padding: var(--spacing-lg);
+            background: #FFF1F0;
+            border-left: 3px solid var(--coral);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .pitfall-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #D13024;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .pitfall-desc {
+            font-size: 13px;
+            color: var(--gray-700);
+            line-height: 1.6;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .template-card {
+            padding: var(--spacing-lg);
+            background: var(--gold-light);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .template-card:hover {
+            border-color: var(--gold);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .template-icon {
+            font-size: 24px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .template-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .template-desc {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        @media (max-width: 1024px) {
+            .guide-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .framework-panel {
+                height: auto;
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="logo">
+                <div class="logo-icon">LC</div>
+                <div class="logo-text">Launch Copilot</div>
+            </a>
+        </div>
+
+        <nav class="nav-section">
+            <div class="nav-section-label">Main</div>
+            <a href="home.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Home</span>
+            </a>
+            <a href="guide.html" class="nav-item active">
+                <span class="nav-icon">📚</span>
+                <span>Guide</span>
+            </a>
+            <a href="builder.html" class="nav-item">
+                <span class="nav-icon">🛠️</span>
+                <span>Builder</span>
+            </a>
+            <a href="review.html" class="nav-item">
+                <span class="nav-icon">✓</span>
+                <span>Review</span>
+            </a>
+            <a href="orchestrator.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Orchestrate</span>
+                <span class="nav-badge">2</span>
+            </a>
+        </nav>
+
+        <nav class="nav-section">
+            <div class="nav-section-label">Quick Access</div>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📋</span>
+                <span>My Deliverables</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">💡</span>
+                <span>My Best Practices</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📁</span>
+                <span>My Artifacts</span>
+            </a>
+        </nav>
+
+        <nav class="nav-section" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📖</span>
+                <span>Launch Plan</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="project-selector">
+            <span class="project-icon">💊</span>
+            <span class="project-name">ADZENYS XR Launch</span>
+            <span style="font-size: 12px; opacity: 0.6;">▼</span>
+        </div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search deliverables, people, or content...">
+        </div>
+
+        <div class="top-bar-actions">
+            <button class="icon-button">
+                <span>⚡</span>
+            </button>
+            <button class="icon-button">
+                <span>🔔</span>
+                <span class="notification-badge">3</span>
+            </button>
+            <button class="icon-button">
+                <span>❓</span>
+            </button>
+            <div class="user-menu">
+                <img src="https://ui-avatars.com/api/?name=Sarah+Johnson&background=5CBAE5&color=fff" alt="User" class="user-avatar">
+                <span class="user-name">Sarah J.</span>
+                <span style="font-size: 12px; opacity: 0.6;">▼</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <div class="guide-layout">
+            <!-- Framework Navigator -->
+            <aside class="framework-panel">
+                <div class="framework-header">
+                    <div class="framework-title">Launch Framework</div>
+                    <div class="framework-subtitle">5-Phase Model: Insights to Post-Launch</div>
+                </div>
+
+                <!-- Phase 1 -->
+                <div class="phase-item">
+                    <div class="phase-header active">
+                        <span class="phase-icon">✓</span>
+                        <span class="phase-title">Phase 1: Insights</span>
+                        <span class="phase-status">100%</span>
+                    </div>
+                    <div class="jobs-list">
+                        <div class="job-item">1.1 Market Research</div>
+                        <div class="job-item active">1.2 Patient Journey Mapping</div>
+                        <div class="job-item">1.3 Competitive Intelligence</div>
+                        <div class="job-item">1.4 KOL Landscape</div>
+                    </div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="phase-item">
+                    <div class="phase-header">
+                        <span class="phase-icon">◐</span>
+                        <span class="phase-title">Phase 2: Opportunity</span>
+                        <span class="phase-status">65%</span>
+                    </div>
+                    <div class="jobs-list">
+                        <div class="job-item">2.1 Target Product Profile</div>
+                        <div class="job-item">2.2 Value Proposition</div>
+                        <div class="job-item">2.3 Market Sizing</div>
+                        <div class="job-item">2.4 Reimbursement Strategy</div>
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="phase-item">
+                    <div class="phase-header">
+                        <span class="phase-icon">○</span>
+                        <span class="phase-title">Phase 3: Strategy</span>
+                        <span class="phase-status">20%</span>
+                    </div>
+                    <div class="jobs-list">
+                        <div class="job-item">3.1 Brand Strategy</div>
+                        <div class="job-item">3.2 Commercial Model</div>
+                        <div class="job-item">3.3 Customer Engagement Plan</div>
+                        <div class="job-item">3.4 Pricing Strategy</div>
+                    </div>
+                </div>
+
+                <!-- Phase 4 -->
+                <div class="phase-item">
+                    <div class="phase-header">
+                        <span class="phase-icon">○</span>
+                        <span class="phase-title">Phase 4: Execution</span>
+                        <span class="phase-status">0%</span>
+                    </div>
+                </div>
+
+                <!-- Phase 5 -->
+                <div class="phase-item">
+                    <div class="phase-header">
+                        <span class="phase-icon">○</span>
+                        <span class="phase-title">Phase 5: Post-Launch</span>
+                        <span class="phase-status">0%</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Guidance Panel -->
+            <section class="guidance-panel">
+                <div class="breadcrumb">
+                    Phase 1: Insights > 1.2 Patient Journey Mapping
+                </div>
+
+                <div class="guidance-header">
+                    <h1 class="guidance-title">Patient Journey Mapping</h1>
+                    <p class="guidance-description">
+                        Understanding the complete patient experience from symptom awareness through diagnosis, treatment, and ongoing management. This critical foundation shapes your commercial strategy, identifies unmet needs, and reveals key intervention points.
+                    </p>
+                </div>
+
+                <!-- Best Practices -->
+                <div class="section-block">
+                    <h2 class="section-block-title"><span>✓</span> Best Practices</h2>
+                    
+                    <div class="best-practice-item">
+                        <div class="best-practice-title">Start with Real Patient Stories</div>
+                        <div class="best-practice-desc">
+                            Conduct 10-15 in-depth patient interviews before creating your journey map. Real stories reveal pain points that surveys miss.
+                        </div>
+                    </div>
+
+                    <div class="best-practice-item">
+                        <div class="best-practice-title">Map Multiple Personas</div>
+                        <div class="best-practice-desc">
+                            Create separate journey maps for different patient types (e.g., newly diagnosed vs. treatment-experienced) as their needs differ significantly.
+                        </div>
+                    </div>
+
+                    <div class="best-practice-item">
+                        <div class="best-practice-title">Include Caregiver Perspective</div>
+                        <div class="best-practice-desc">
+                            Caregivers often make critical treatment decisions. Map their journey alongside patients to understand the full ecosystem.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Common Pitfalls -->
+                <div class="section-block">
+                    <h2 class="section-block-title"><span>⚠️</span> Common Pitfalls to Avoid</h2>
+                    
+                    <div class="pitfall-item">
+                        <div class="pitfall-title">Over-Simplifying the Journey</div>
+                        <div class="pitfall-desc">
+                            Patient journeys are messy and non-linear. Avoid creating overly clean, sequential maps that miss important loops and detours.
+                        </div>
+                    </div>
+
+                    <div class="pitfall-item">
+                        <div class="pitfall-title">Focusing Only on Clinical Touchpoints</div>
+                        <div class="pitfall-desc">
+                            Patients spend most of their journey outside clinical settings. Don't ignore digital channels, support groups, and daily living challenges.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Templates -->
+                <div class="section-block">
+                    <h2 class="section-block-title"><span>📋</span> Templates & Examples</h2>
+                    
+                    <div class="template-grid">
+                        <div class="template-card">
+                            <div class="template-icon">📊</div>
+                            <div class="template-name">Journey Map Template</div>
+                            <div class="template-desc">PowerPoint template with stages, touchpoints, and emotions framework</div>
+                        </div>
+
+                        <div class="template-card">
+                            <div class="template-icon">📝</div>
+                            <div class="template-name">Interview Guide</div>
+                            <div class="template-desc">Structured questions for patient interviews and synthesis</div>
+                        </div>
+
+                        <div class="template-card">
+                            <div class="template-icon">🎯</div>
+                            <div class="template-name">Example: Oncology</div>
+                            <div class="template-desc">Real patient journey map from successful launch</div>
+                        </div>
+
+                        <div class="template-card">
+                            <div class="template-icon">💡</div>
+                            <div class="template-name">Persona Builder</div>
+                            <div class="template-desc">Tool to create detailed patient personas</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div style="margin-top: var(--spacing-2xl); padding-top: var(--spacing-xl); border-top: 1px solid var(--gray-200);">
+                    <button class="btn btn-primary">
+                        <span>📋</span>
+                        <span>Create Patient Journey Map</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
